@@ -10,6 +10,7 @@ const accesos = [
     { titulo: 'Categorías', descripcion: 'Organizar productos en categorías', to: '/admin/categorias' },
     { titulo: 'Usuarios', descripcion: 'Gestión de cuentas de usuario', to: '/admin/usuarios' },
     { titulo: 'Reportes', descripcion: 'Ventas y productos más vendidos', to: '/admin/reportes' },
+    { titulo: 'Contactos', descripcion: 'Mensajes enviados desde el formulario', to: '/admin/contactos' },
     { titulo: 'Stock critico', descripcion: 'Productos que se están agotando', to: '/admin/productos-criticos' },
     { titulo: 'Perfil', descripcion: 'Tus datos y contraseña', to: '/admin/perfil' },
     { titulo: 'Tienda', descripcion: 'Visualiza tu tienda', to: '/' }

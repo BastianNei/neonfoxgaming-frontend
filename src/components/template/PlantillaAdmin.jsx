@@ -34,6 +34,7 @@ const PlantillaAdmin = ({ children }) => {
                     <Link to="/admin/categorias">Categorías</Link>
                     <Link to="/admin/usuarios">Usuarios</Link>
                     <Link to="/admin/reportes">Reportes</Link>
+                    <Link to="/admin/contactos">Contactos</Link>
                     <hr className="admin-nav-sep" />
                     <Link to="/admin/perfil">Perfil</Link>
                     <Link to="/" className="admin-link-tienda">Tienda</Link>

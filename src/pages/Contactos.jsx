@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PlantillaBase from '../components/template/PlantillaBase';
+import { solicitar } from '../services/api';
 import '../styles/pages/contactos.css';
 
 export function Contactos({ totalItemsCount = 0 }) {
@@ -10,6 +11,7 @@ export function Contactos({ totalItemsCount = 0 }) {
   });
 
   const [errors, setErrors] = useState({});
+  const [enviando, setEnviando] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,7 +25,7 @@ export function Contactos({ totalItemsCount = 0 }) {
     }
   };
 
-  const enviarMensaje = (e) => {
+  const enviarMensaje = async (e) => {
     e.preventDefault();
     const nuevosErrores = {};
 
@@ -56,10 +58,20 @@ export function Contactos({ totalItemsCount = 0 }) {
       return;
     }
 
-    console.log('Mensaje enviado:', formData);
-    alert('Mensaje enviado con éxito');
-    setFormData({ nombre: '', correo: '', contenido: '' });
-    setErrors({});
+    setEnviando(true);
+    try {
+      await solicitar('/api/v1/contactos', {
+        method: 'POST',
+        body: JSON.stringify({ nombre, correo, contenido })
+      });
+      alert('Mensaje enviado con éxito');
+      setFormData({ nombre: '', correo: '', contenido: '' });
+      setErrors({});
+    } catch (error) {
+      alert(error.message || 'No se pudo enviar el mensaje. Inténtalo nuevamente.');
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -111,8 +123,8 @@ export function Contactos({ totalItemsCount = 0 }) {
             </div>
 
             <div className="button-container">
-              <button type="submit" className="submit-btn">
-                ENVIAR MENSAJE
+              <button type="submit" className="submit-btn" disabled={enviando}>
+                {enviando ? 'ENVIANDO...' : 'ENVIAR MENSAJE'}
               </button>
             </div>
           </form>

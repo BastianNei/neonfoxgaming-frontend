@@ -34,14 +34,37 @@ import AdminMostrarUsuario from './pages/AdminPages/AdminMostrarUsuario';
 import AdminHistorialCompras from './pages/AdminPages/AdminHistorialCompras';
 import AdminMostrarBoleta from './pages/AdminPages/AdminMostrarBoleta';
 import AdminReportes from './pages/AdminPages/AdminReportes';
+import AdminContactos from './pages/AdminPages/AdminContactos';
 import AdminPerfil from './pages/AdminPages/AdminPerfil';
 import AdminBuscar from './pages/AdminPages/AdminBuscar';
 import AdminAyuda from './pages/AdminPages/AdminAyuda';
 import AdminConfiguracion from './pages/AdminPages/AdminConfiguracion';
 import { cargarCatalogo, getProducto } from './services/adminData';
 
+const CARRITO_KEY = 'neonfox_carrito';
+
+function leerCarritoGuardado() {
+  try {
+    const guardado = localStorage.getItem(CARRITO_KEY);
+    const items = guardado ? JSON.parse(guardado) : [];
+    return Array.isArray(items)
+      ? items.filter((item) => item && item.id != null && Number(item.quantity) > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 function App() {
-  const [itemsCarrito, setItemsCarrito] = useState([]);
+  const [itemsCarrito, setItemsCarrito] = useState(leerCarritoGuardado);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CARRITO_KEY, JSON.stringify(itemsCarrito));
+    } catch (e) {
+      console.warn('No se pudo guardar el carrito en localStorage:', e);
+    }
+  }, [itemsCarrito]);
   const [, setCatalogoCargado] = useState(0);
 
   useEffect(() => {
@@ -229,6 +252,7 @@ function App() {
         <Route path="/admin/usuarios/:id/compras" element={<AdminHistorialCompras />} />
 
         <Route path="/admin/reportes" element={<AdminReportes />} />
+        <Route path="/admin/contactos" element={<AdminContactos />} />
         <Route path="/admin/perfil" element={<AdminPerfil />} />
         <Route path="/admin/buscar" element={<AdminBuscar />} />
         <Route path="/admin/ayuda" element={<AdminAyuda />} />
