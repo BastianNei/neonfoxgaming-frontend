@@ -48,7 +48,9 @@ export function obtenerCredenciales() {
 
 export async function solicitar(ruta, opciones = {}) {
   const headers = new Headers(opciones.headers || {});
-  if (opciones.body && !headers.has('Content-Type')) {
+  const esFormData = opciones.body instanceof FormData;
+
+  if (opciones.body && !esFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   headers.set('Accept', 'application/json');
@@ -100,4 +102,24 @@ export async function registrar(datos) {
     method: 'POST',
     body: JSON.stringify(datos)
   });
+<<<<<<< HEAD
+=======
+}
+
+export async function subirImagenWebp(archivo, nombre = '') {
+  if (!archivo) {
+    throw new Error('Debes seleccionar un archivo .webp.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', archivo);
+  if (nombre && nombre.trim()) {
+    formData.append('nombre', nombre.trim());
+  }
+
+  return solicitar('/api/v2/productos/upload-imagen', {
+    method: 'POST',
+    body: formData
+  });
+>>>>>>> fb8e698 (Funcion de poder subir imagenes a ImgBB)
 }
