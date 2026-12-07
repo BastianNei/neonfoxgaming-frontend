@@ -1,12 +1,12 @@
 # Neon Fox Gaming - Frontend
 
-Aplicación web tipo Single Page Application (SPA) desarrollada con React y Vite para el comercio electrónico Neon Fox Gaming. Implementa el catálogo público de productos, carrito de compras, flujo de compra con simulación de pago, autenticación de usuarios y un panel de administración protegido por rol.
+Aplicación web tipo Single Page Application (SPA) desarrollada con React y Vite para el comercio electrónico Neon Fox Gaming. Implementa el catálogo público de productos, carrito de compras, flujo de compra con simulación de pago, autenticación de usuarios, subida de imágenes `.webp` a ImgBB (vía backend) y un panel de administración protegido por rol.
 
 ## Requisitos previos
 
-* Node.js 18 o superior
-* npm (incluido con Node.js)
-* Instancia de la API backend en ejecución
+- Node.js 18 o superior
+- npm (incluido con Node.js)
+- Instancia de la API backend en ejecución
 
 ## Instalación y ejecución local
 
@@ -57,7 +57,7 @@ npm run test:watch # Ejecución de pruebas en modo observación
 | Enrutamiento | `react-router-dom` | `^7.18.4` |
 | Estilos | Bootstrap / `react-bootstrap` / CSS propio | `^5.3.8` / `^2.10.10` |
 | Gestión de estado | React Hooks (`useState`, `useEffect`, `useCallback`) | — |
-| Cliente HTTP | `fetch` nativo mediante wrapper `solicitar()` | — |
+| Cliente HTTP | `fetch` nativo mediante wrapper `solicitar()` y `subirImagenWebp()` | — |
 | Linting | ESLint | `^10.x` |
 | Pruebas | Karma + Jasmine + Testing Library | — |
 
@@ -75,7 +75,7 @@ npm run test:watch # Ejecución de pruebas en modo observación
     │   ├── atoms/                # Componentes básicos reutilizables
     │   ├── organisms/            # Navbar, ProductCard, PaymentSimulation
     │   ├── template/             # PlantillaBase (tienda) y PlantillaAdmin (panel)
-    │   ├── admin/                # EncabezadoAdmin y elementos del panel
+    │   ├── admin/                # EncabezadoAdmin, ProductoForm y elementos del panel
     │   └── RequireAdmin.jsx      # Protección de rutas para rol Administrador
     ├── pages/
     │   ├── Home.jsx              # Vista principal, carrusel y productos destacados
@@ -91,7 +91,7 @@ npm run test:watch # Ejecución de pruebas en modo observación
     │   ├── Contactos.jsx         # Formulario de contacto
     │   └── AdminPages/           # Vistas de gestión del panel de administración
     ├── services/
-    │   ├── api.js                # Cliente HTTP y manejo de cabeceras
+    │   ├── api.js                # Cliente HTTP, cabeceras y subida de imágenes (.webp)
     │   └── adminData.js          # Gestión de datos de catálogo, usuarios y órdenes
     └── styles/                   # Hojas de estilo globales y específicas por vista
 ```
@@ -100,17 +100,17 @@ npm run test:watch # Ejecución de pruebas en modo observación
 
 ### Tienda pública
 
-* **Catálogo y detalle:** Listado de productos con precios formateados en pesos chilenos (CLP), galería de imágenes y control de cantidad limitado según stock disponible.
-* **Carrito y checkout:** Modificación de cantidades con validación de inventario, formulario de envío con selector dependiente de Región y Comuna, y simulación de pago.
-* **Comprobante:** Visualización de boleta digital tras confirmar la orden en `/compra/:estado`.
-* **Autenticación:** Inicio de sesión y registro conectados a la API REST, redirigiendo según el rol del usuario.
+- **Catálogo y detalle:** Listado de productos con precios formateados en pesos chilenos (CLP), galería de imágenes y control de cantidad limitado según stock disponible.
+- **Carrito y checkout:** Modificación de cantidades con validación de inventario, formulario de envío con selector dependiente de Región y Comuna, y simulación de pago.
+- **Comprobante:** Visualización de boleta digital tras confirmar la orden en `/compra/:estado`.
+- **Autenticación:** Inicio de sesión y registro conectados a la API REST, redirigiendo según el rol del usuario.
 
 ### Panel de administración (`/admin`)
 
-* **Dashboard:** Resumen general de órdenes, ingresos, productos registrados, stock crítico y usuarios.
-* **Gestión de órdenes:** Listado de pedidos, actualización de estados (`Pagada`, `Enviada`, `Entregada`, `Cancelada`) y vista de boleta.
-* **Gestión de catálogo:** Operaciones CRUD de productos, categorías y monitoreo de stock crítico.
-* **Gestión de usuarios y reportes:** Administración de cuentas, historial de compras por cliente e indicadores de ventas.
+- **Dashboard:** Resumen general de órdenes, ingresos, productos registrados, stock crítico y usuarios.
+- **Gestión de órdenes:** Listado de pedidos, actualización de estados (`Pagada`, `Enviada`, `Entregada`, `Cancelada`) y vista de boleta.
+- **Gestión de catálogo:** Operaciones CRUD de productos, categorías, subida de imágenes `.webp` hacia ImgBB (vía `/api/v2/productos/upload-imagen`) y monitoreo de stock crítico.
+- **Gestión de usuarios y reportes:** Administración de cuentas, historial de compras por cliente e indicadores de ventas.
 
 ## Rutas de la aplicación
 
