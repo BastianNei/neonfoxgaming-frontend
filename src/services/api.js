@@ -28,7 +28,6 @@ export function limpiarCredenciales() {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Ignorar errores de almacenamiento
   }
 }
 
@@ -102,8 +101,6 @@ export async function registrar(datos) {
     method: 'POST',
     body: JSON.stringify(datos)
   });
-<<<<<<< HEAD
-=======
 }
 
 export async function subirImagenWebp(archivo, nombre = '') {
@@ -121,5 +118,4 @@ export async function subirImagenWebp(archivo, nombre = '') {
     method: 'POST',
     body: formData
   });
->>>>>>> fb8e698 (Funcion de poder subir imagenes a ImgBB)
 }
