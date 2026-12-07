@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Container, Form } from 'react-bootstrap';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import Image from '../components/atoms/Image';
 import PaymentSimulation from '../components/organisms/PaymentSimulation';
 import PlantillaBase from '../components/template/PlantillaBase';
+import { autenticar, obtenerCredenciales, tieneCredenciales } from '../services/api';
 import "../styles/pages/checkout.css";
 
 const comunasPorRegion = {
@@ -36,6 +37,34 @@ const camposIniciales = {
   comuna: '',
   indicaciones: '',
 };
+
+// Valores antiguos que el registro guardaba antes de usar las mismas listas del checkout
+const regionesAntiguas = { rm: 'Región Metropolitana de Santiago' };
+const comunasAntiguas = { maipu: 'Maipú', cerrillos: 'Cerrillos' };
+
+function decodificarCredenciales(base64) {
+  try {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const texto = new TextDecoder().decode(bytes);
+    const i = texto.indexOf(':');
+    return i > 0 ? { email: texto.slice(0, i), password: texto.slice(i + 1) } : null;
+  } catch {
+    return null;
+  }
+}
+
+function perfilACampos(perfil) {
+  const region = comunasPorRegion[perfil.region] ? perfil.region : (regionesAntiguas[perfil.region] || '');
+  const comunaGuardada = comunasAntiguas[perfil.comuna] || perfil.comuna;
+  const comuna = region && comunasPorRegion[region].includes(comunaGuardada) ? comunaGuardada : '';
+  return {
+    nombre: perfil.nombre || '',
+    apellidos: perfil.apellido || '',
+    correo: perfil.email || '',
+    region,
+    comuna,
+  };
+}
 
 function validarCampo(campo, valor) {
   const texto = valor.trim();
@@ -71,6 +100,33 @@ function Checkout({ itemsCarrito, totalItemsCount = 0 }) {
   const [tocados, setTocados] = useState({});
   const [intentoEnvio, setIntentoEnvio] = useState(false);
   const [mostrarSimulacion, setMostrarSimulacion] = useState(false);
+  const [autocompletado, setAutocompletado] = useState(false);
+
+  // Si hay sesión iniciada, autocompleta los datos del cliente con los de su cuenta
+  useEffect(() => {
+    if (location.state?.datosCheckout || !tieneCredenciales()) return undefined;
+    const creds = decodificarCredenciales(obtenerCredenciales()?.base64);
+    if (!creds) return undefined;
+
+    let cancelado = false;
+    autenticar(creds.email, creds.password)
+      .then((perfil) => {
+        if (cancelado || !perfil) return;
+        const datos = perfilACampos(perfil);
+        // Solo rellena lo que el usuario todavía no escribió
+        setCampos((actuales) => {
+          const siguiente = { ...actuales };
+          Object.entries(datos).forEach(([campo, valor]) => {
+            if (valor && !actuales[campo]) siguiente[campo] = valor;
+          });
+          return siguiente;
+        });
+        setAutocompletado(true);
+      })
+      .catch(() => {});
+    return () => { cancelado = true; };
+  }, [location.state]);
+
   const totalPagar = itemsCarrito.reduce((suma, item) => suma + item.price * item.quantity, 0);
 
   if (itemsCarrito.length === 0) return <Navigate to="/carrito" replace />;
@@ -186,7 +242,10 @@ function Checkout({ itemsCarrito, totalItemsCount = 0 }) {
           }}>
             <section className="checkout-section">
               <h2>Información del cliente</h2>
-              <p>Completa la siguiente información</p>
+              <p>
+                Completa la siguiente información
+                {autocompletado && ' (datos cargados desde tu cuenta, puedes modificarlos)'}
+              </p>
               <div className="checkout-grid">
                 {campoTexto('nombre', 'Nombre', { required: true, autoComplete: 'given-name' })}
                 {campoTexto('apellidos', 'Apellidos', { required: true, autoComplete: 'family-name' })}
