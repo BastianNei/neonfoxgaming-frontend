@@ -27,6 +27,25 @@ const validarRutChileno = (rut) => {
   return dv === dvCalc;
 };
 
+const comunasPorRegion = {
+  'Región de Arica y Parinacota': ['Arica', 'Putre'],
+  'Región de Tarapacá': ['Iquique', 'Alto Hospicio'],
+  'Región de Antofagasta': ['Antofagasta', 'Calama'],
+  'Región de Atacama': ['Copiapó', 'Vallenar'],
+  'Región de Coquimbo': ['La Serena', 'Coquimbo', 'Ovalle'],
+  'Región Metropolitana de Santiago': ['Cerrillos', 'Cerro Navia', 'Conchalí', 'Independencia', 'La Florida', 'Las Condes', 'Maipú', 'Ñuñoa', 'Providencia', 'Puente Alto', 'Santiago'],
+  'Región de O’Higgins': ['Rancagua', 'Machalí', 'San Fernando'],
+  'Región del Maule': ['Talca', 'Curicó', 'Linares'],
+  'Región de Ñuble': ['Chillán', 'San Carlos'],
+  'Región del Biobío': ['Concepción', 'Talcahuano', 'Los Ángeles', 'Chiguayante'],
+  'Región de La Araucanía': ['Temuco', 'Padre Las Casas', 'Villarrica'],
+  'Región de Los Ríos': ['Valdivia', 'La Unión'],
+  'Región de Los Lagos': ['Puerto Montt', 'Osorno', 'Castro'],
+  'Región de Aysén': ['Coyhaique', 'Aysén'],
+  'Región de Magallanes y de la Antártica Chilena': ['Punta Arenas', 'Puerto Natales'],
+  'Región de Valparaíso': ['Valparaíso', 'Viña del Mar', 'Quilpué', 'Villa Alemana', 'San Antonio'],
+};
+
 export default function Register() {
   const navigate = useNavigate();
 
@@ -48,7 +67,8 @@ export default function Register() {
     const { id, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [id]: value
+      [id]: value,
+      ...(id === 'region' ? { comuna: '' } : {})
     }));
 
     if (errors[id]) {
@@ -87,6 +107,9 @@ export default function Register() {
     } else if (formData.password !== formData.passwordConfirmed) {
       nuevosErrores.passwordConfirmed = 'Las contraseñas no coinciden.';
     }
+
+    if (!formData.region) nuevosErrores.region = 'Seleccione una región.';
+    if (!formData.comuna) nuevosErrores.comuna = 'Seleccione una comuna.';
 
     if (Object.keys(nuevosErrores).length > 0) {
       setErrors(nuevosErrores);
@@ -231,7 +254,9 @@ export default function Register() {
               <option value="" disabled>
                 -- Seleccione la región --
               </option>
-              <option value="rm">Metropolitana</option>
+              {Object.keys(comunasPorRegion).map((region) => (
+                <option key={region} value={region}>{region}</option>
+              ))}
             </select>
             {errors.region && <span className="error-text">{errors.region}</span>}
           </div>
@@ -243,13 +268,15 @@ export default function Register() {
               id="comuna"
               value={formData.comuna}
               onChange={handleChange}
+              disabled={!formData.region}
               className={errors.comuna ? 'input-error' : ''}
             >
               <option value="" disabled>
                 -- Seleccione la comuna --
               </option>
-              <option value="maipu">Maipú</option>
-              <option value="cerrillos">Cerrillos</option>
+              {(comunasPorRegion[formData.region] || []).map((comuna) => (
+                <option key={comuna} value={comuna}>{comuna}</option>
+              ))}
             </select>
             {errors.comuna && <span className="error-text">{errors.comuna}</span>}
           </div>
