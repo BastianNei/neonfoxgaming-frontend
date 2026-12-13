@@ -1,6 +1,6 @@
 # Neon Fox Gaming - Frontend
 
-Aplicación web tipo Single Page Application (SPA) desarrollada con React y Vite para el comercio electrónico Neon Fox Gaming. Implementa el catálogo público de productos, carrito de compras, flujo de compra con simulación de pago, autenticación de usuarios, subida de imágenes `.webp` a ImgBB (vía backend) y un panel de administración protegido por rol.
+Aplicación web de tipo Single Page Application (SPA) desarrollada con React y Vite para el comercio electrónico Neon Fox Gaming. Implementa el catálogo público de productos, carrito de compras, flujo de compra con simulación de pago, autenticación de usuarios, subida de imágenes `.webp` a ImgBB (vía backend) y un panel de administración protegido por rol.
 
 ## Requisitos previos
 
